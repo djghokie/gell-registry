@@ -4,25 +4,16 @@ const State = require('gell-state').default;
 
 /**
  * Registry of named definitions ({ name, description, parameters, ... }), e.g. a store's named queries or operations
- *  - kind names the definitions in messages (e.g. 'query', 'operation')
  */
 class Registry extends State {
 
-    constructor(kind='definition') {
-        super();
-
-        this.kind = kind;
-    }
-
     register(def) {
-        const { kind } = this;
-
-        assert(def && typeof def === 'object', `${kind} definition must be an object`);
+        assert(def && typeof def === 'object', 'definition must be an object');
 
         const { name } = def;
 
-        assert(name, `${kind} must define "name" attribute to be registered`);
-        assert(!this.get(name), `${kind} (name=${name}) is already registered`);
+        assert(name, 'definition must define "name" attribute to be registered');
+        assert(!this.get(name), `definition (name=${name}) is already registered`);
 
         this.set(name, def);
     }
