@@ -5,6 +5,8 @@
   "main": "registry.js",
   "exports": {
     ".": "./registry.js",
+    "./event": "./event.js",
+    "./type": "./type.js",
     "./types": "./types.js"
   },
   "scripts": {
