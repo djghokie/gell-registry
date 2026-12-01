@@ -1,11 +1,11 @@
-const session = require('gell-session/domain/session');
+const base = require('./base');
 const javascript = require('gell-domain/binding/javascript');
 
 const TYPE = "UNITTEST#TYPE";
 
 const model = {
     name: TYPE,
-    extends: [session.model],
+    extends: [base.model],
     attributes: {
         type: {
             type: 'string',
@@ -17,5 +17,5 @@ const model = {
 module.exports = {
     TYPE,
     model,
-    materialize: session$ => javascript.materialize(session$, model)
+    materialize: state$ => javascript.materialize(state$, model)
 }

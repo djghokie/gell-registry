@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const session = require('gell-session/domain/session');
+const base = require('./modules/base');
 
 const { Types } = require('../types');
 
@@ -59,7 +59,7 @@ describe('types registy', function() {
          */
         it('two definitions', function() {
             types.register(type.TYPE, type.model);
-            types.register("GELLO", session.model);
+            types.register("GELLO", base.model);
 
             const names = Array.from(types.names());
 
@@ -143,9 +143,9 @@ describe('types registy', function() {
 
         it('re-registering a name replaces the model', function() {
             types.register('FOO', type.model);
-            types.register('FOO', session.model);
+            types.register('FOO', base.model);
 
-            assert.strictEqual(types.get('FOO'), session.model);
+            assert.strictEqual(types.get('FOO'), base.model);
             assert.strictEqual(Array.from(types.names()).length, 1);
         })
     })
@@ -173,7 +173,7 @@ describe('types registy', function() {
 
         it('types registered on a clone do not carry back to the original', function() {
             const clone = types.clone();
-            clone.register('BROWSER', session.model, 'TENANT');
+            clone.register('BROWSER', base.model, 'TENANT');
 
             assert(clone.get('BROWSER'));
             assert.strictEqual(types.get('BROWSER'), undefined);
@@ -220,10 +220,10 @@ describe('types registy', function() {
         })
 
         it('a type and a namespace can share a name', function() {
-            types.register('ECOSYSTEM', session.model, 'ECOSYSTEM');
+            types.register('ECOSYSTEM', base.model, 'ECOSYSTEM');
 
             assert.strictEqual(types.name('ECOSYSTEM'), 'INCUBATOR::ECOSYSTEM');
-            assert.strictEqual(types.get('ECOSYSTEM'), session.model);
+            assert.strictEqual(types.get('ECOSYSTEM'), base.model);
         })
     })
 
@@ -258,7 +258,7 @@ describe('types registy', function() {
         })
 
         it('instance without modeled type attribute', function() {
-            types.register('BROWSER', session.model);
+            types.register('BROWSER', base.model);
 
             const instance_ = types.instance('BROWSER');
             assert(instance_);
@@ -317,7 +317,7 @@ describe('types registy', function() {
 
         it('alternative namespace instance', function() {
             types.register(type.TYPE, type.model, 'ECOSYSTEM');
-            types.register('BROWSER', session.model, 'APPLICATION');
+            types.register('BROWSER', base.model, 'APPLICATION');
 
             const instance_ = types.instance('BROWSER');
 
@@ -333,7 +333,7 @@ describe('types registy', function() {
     describe('next stuff', function() {
         beforeEach(function() {
             types.register(type.TYPE, type.model, 'ECOSYSTEM');
-            types.register('BROWSER', session.model, 'APPLICATION');
+            types.register('BROWSER', base.model, 'APPLICATION');
         })
     
         /**
@@ -376,7 +376,7 @@ describe('types registy', function() {
         const asset = {
             types: {
                 'BLUEHOUR#ASSET': {
-                    extends: [session.model],
+                    extends: [base.model],
                     attributes: {
                         type: {
                             type: 'string',
