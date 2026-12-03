@@ -1,6 +1,6 @@
 {
   "name": "gell-registry",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Registry of named definitions for gell (e.g. a store's named queries and operations)",
   "main": "registry.js",
   "exports": {

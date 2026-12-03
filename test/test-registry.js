@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const { Registry } = require('../registry');
 
-describe('gell-registry', function() {
+describe('Registry', function() {
 
     let registry;
 
@@ -28,22 +28,33 @@ describe('gell-registry', function() {
             assert.strictEqual(registry.get('unittest.one'), def);
         })
 
-        it('rejects a definition that is not an object', function() {
-            assert.throws(() => registry.register(), /definition must be an object/);
-            assert.throws(() => registry.register('unittest.one'), /definition must be an object/);
+        it('returns the definition', function() {
+            const def = definition('unittest.one');
+
+            assert.strictEqual(registry.register(def), def);
         })
 
-        it('rejects a definition without a name', function() {
-            assert.throws(() => registry.register({ description: 'no name' }), /must define "name" attribute/);
+        it('names definitions with a custom naming function', function() {
+            const events = new Registry(m => m.__metadata.name);
+            const event = { __metadata: { name: 'unittest.event' }, action() {} };
+
+            events.register(event);
+
+            assert.strictEqual(events.get('unittest.event'), event);
         })
 
-        it('rejects a duplicate name', function() {
+        it('overwrites a definition registered under the same name', function() {
+            const second = definition('unittest.one');
+
             registry.register(definition('unittest.one'));
+            registry.register(second);
 
-            assert.throws(
-                () => registry.register(definition('unittest.one')),
-                /\(name=unittest.one\) is already registered/
-            );
+            assert.strictEqual(registry.get('unittest.one'), second);
+            assert.deepStrictEqual(Array.from(registry.names()), ['unittest.one']);
+        })
+
+        it('does not check the definition', function() {
+            assert.doesNotThrow(() => registry.register({ description: 'no name' }));
         })
     })
 
@@ -63,15 +74,6 @@ describe('gell-registry', function() {
             assert(registry.get('unittest.one'));
             assert.strictEqual(registry.get('exportName'), undefined);
         })
-
-        it('rejects duplicates across modules', function() {
-            registry.registerModule({ one: definition('unittest.one') });
-
-            assert.throws(
-                () => registry.registerModule({ other: definition('unittest.one') }),
-                /is already registered/
-            );
-        })
     })
 
     describe('names', function() {
@@ -87,56 +89,20 @@ describe('gell-registry', function() {
         })
     })
 
-    describe('describe', function() {
-        it('requires a name', function() {
-            assert.throws(() => registry.describe());
+    describe('snapshot', function() {
+        it('maps names to the definitions themselves', function() {
+            const def = definition('unittest.one', { filter: () => [] });
+
+            registry.register(def);
+
+            const registry$ = registry.snapshot();
+
+            assert.deepStrictEqual(registry$, { 'unittest.one': def });
+            assert.strictEqual(registry$['unittest.one'].filter, def.filter);
         })
+    })
 
-        it('returns undefined for an unknown name', function() {
-            assert.strictEqual(registry.describe('unittest.missing'), undefined);
-        })
-
-        it('returns plain-object metadata without functions', function() {
-            registry.register(definition('unittest.one', {
-                modify: () => {},
-                filter: () => {},
-            }));
-
-            const meta = registry.describe('unittest.one');
-
-            assert.deepStrictEqual(meta, {
-                name: 'unittest.one',
-                description: '"unittest.one" definition',
-                parameters: [],
-            });
-        })
-
-        it('defaults parameters when the definition has none', function() {
-            registry.register({ name: 'unittest.bare' });
-
-            assert.deepStrictEqual(registry.describe('unittest.bare'), {
-                name: 'unittest.bare',
-                description: undefined,
-                parameters: [],
-            });
-        })
-
-        it('normalizes string and object parameters', function() {
-            registry.register(definition('unittest.params', {
-                parameters: {
-                    id: 'string',
-                    status: { type: 'string', optional: true },
-                    limit: { type: 'number' },
-                }
-            }));
-
-            const { parameters } = registry.describe('unittest.params');
-
-            assert.deepStrictEqual(parameters, [
-                { name: 'id', type: 'string', optional: false },
-                { name: 'status', type: 'string', optional: true },
-                { name: 'limit', type: 'number', optional: false },
-            ]);
-        })
+    it('does not describe definitions', function() {
+        assert.strictEqual(registry.describe, undefined);
     })
 })
